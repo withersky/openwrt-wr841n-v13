@@ -4,7 +4,7 @@
 
 ## Состав
 
-- **USB**: `kmod-usb2` (тянет скрытый `kmod-usb-ehci` с `ehci-hcd`/`ehci-platform`), `kmod-usb-ohci`, `kmod-usb-storage`, `kmod-usb-storage-uas`, `kmod-fs-ext4`, `kmod-fs-vfat`, `kmod-fs-exfat`, `kmod-fs-ntfs3`, `block-mount`, `e2fsprogs`, `dosfstools`, `usbutils`, `lsblk`
+- **USB**: `kmod-usb2` (тянет скрытый `kmod-usb-ehci` с `ehci-hcd`/`ehci-platform`), `kmod-usb-ohci`, `kmod-usb-storage`, `kmod-usb-storage-uas`, `kmod-fs-exfat` (флешка должна быть отформатирована в exFAT), `block-mount`, `usbutils`, `lsblk`
 - **Сеть**: `kmod-mt7603`, `wpad-basic-mbedtls`, `iw`, `iwinfo`, `wireless-regdb`, `swconfig`
 - **Веб**: `luci-light`, `luci-theme-bootstrap`, `luci-mod-network`, `luci-mod-status`, `luci-mod-system`, `luci-app-firewall`, `uhttpd` (без TLS)
 - **Шара**: `vsftpd` (FTP; ksmbd/SMB намеренно исключён)
@@ -46,14 +46,6 @@ swapon --show
 
 ## Если образ не влез
 
-Лимит раздела — 7808 КиБ. Если сборка упадёт на проверке размера или останется меньше 512 КиБ под overlay, убери из `config.seed`:
+Лимит раздела — 7808 КиБ. Если сборка упадёт на проверке размера или останется меньше 512 КиБ под overlay, убери из `config.seed` диагностические пакеты `usbutils` и `lsblk`, а в крайнем случае перенеси `zerotier` и `vsftpd` на extroot (USB-флешку).
 
-```
-CONFIG_PACKAGE_kmod-fs-ntfs3
-CONFIG_PACKAGE_kmod-fs-exfat
-CONFIG_PACKAGE_usbutils
-CONFIG_PACKAGE_lsblk
-CONFIG_PACKAGE_dosfstools
-```
-
-оставив `kmod-fs-ext4` и `kmod-fs-vfat`. В крайнем случае перенеси `zerotier` и `vsftpd` на extroot (USB-флешку).
+Если флешка отформатирована не в exFAT, замени `CONFIG_PACKAGE_kmod-fs-exfat=y` на нужный модуль: `kmod-fs-vfat` (FAT32) или `kmod-fs-ext4` (ext4). Для NTFS — `kmod-fs-ntfs3`.

@@ -59,7 +59,7 @@ jobs:
           ./scripts/feeds install \
             luci-light luci-theme-bootstrap luci-mod-network luci-mod-status \
             luci-mod-system luci-app-firewall \
-            vsftpd zerotier dosfstools usbutils
+            vsftpd zerotier usbutils
 
       - name: Configure
         working-directory: openwrt
@@ -78,6 +78,7 @@ jobs:
             CONFIG_PACKAGE_kmod-usb2 \
             CONFIG_PACKAGE_kmod-usb-ohci \
             CONFIG_PACKAGE_kmod-usb-storage \
+            CONFIG_PACKAGE_kmod-fs-exfat \
             CONFIG_PACKAGE_luci-light; do
             grep -q "^${sym}=y" .config || { echo "::error::$sym was not selected"; exit 1; }
           done
