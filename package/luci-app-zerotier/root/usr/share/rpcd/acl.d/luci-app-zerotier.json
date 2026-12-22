@@ -1,0 +1,17 @@
+{
+	"luci-app-zerotier": {
+		"description": "Grant UCI and RPC access for luci-app-zerotier",
+		"read": {
+			"uci": [ "zerotier" ],
+			"ubus": {
+				"luci.zerotier": [ "get_status", "get_config" ]
+			}
+		},
+		"write": {
+			"uci": [ "zerotier" ],
+			"ubus": {
+				"luci.zerotier": [ "set_config", "join", "leave", "restart" ]
+			}
+		}
+	}
+}

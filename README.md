@@ -7,8 +7,8 @@
 - **USB**: `kmod-usb2` (тянет скрытый `kmod-usb-ehci` с `ehci-hcd`/`ehci-platform`), `kmod-usb-ohci`, `kmod-usb-storage`, `kmod-usb-storage-uas`, `kmod-fs-exfat` (флешка должна быть отформатирована в exFAT), `block-mount`, `usbutils`, `lsblk`
 - **Сеть**: `kmod-mt7603`, `wpad-basic-mbedtls`, `iw`, `iwinfo`, `wireless-regdb`, `swconfig`
 - **Веб**: `luci-light`, `luci-theme-bootstrap`, `luci-mod-network`, `luci-mod-status`, `luci-mod-system`, `luci-app-firewall`, `uhttpd` (без TLS)
-- **Шара**: `vsftpd` (FTP; ksmbd/SMB намеренно исключён)
-- **VPN**: `zerotier`
+- **Шара**: `vsftpd` (FTP; ksmbd/SMB намеренно исключён) + своя LuCI-страница `luci-app-vsftpd`
+- **VPN**: `zerotier` + своя LuCI-страница `luci-app-zerotier`
 - **Память**: `kmod-zram`, `zram-swap`
 
 ## Файлы
@@ -16,6 +16,8 @@
 - `patches/001-enable-usb.patch` — включает `&ehci` и `&ohci` в `mt7628an_tplink_tl-wr841n-v13.dts`.
 - `config.seed` — сид `.config` для сборки.
 - `.github/workflows/build.yml` — сборка образа в GitHub Actions.
+- `package/luci-app-vsftpd/` — своя LuCI-страница для настройки vsftpd (меню Services → FTP Server).
+- `package/luci-app-zerotier/` — своя LuCI-страница для настройки ZeroTier (меню Services → ZeroTier).
 
 ## Как собрать
 
@@ -39,10 +41,10 @@ swapon --show
 
 Настройка:
 
+- **LuCI**: `http://192.168.1.1/` (uhttpd без HTTPS). В меню **Services → FTP Server** и **Services → ZeroTier** появятся свои страницы настройки.
 - **zram**: проверить `swapon --show`; при необходимости ужать размер zram до 16–32 МБ (по умолчанию пакет может занять половину RAM).
-- **FTP**: `/etc/config/vsftpd` / `/etc/vsftpd.conf`, отдельный пользователь (не root), `local_root=/mnt/usb`, `check_shell=NO`; пассивный режим — открыть порт 21 и диапазон passive-портов либо добавить `zt*` в зону `lan`.
-- **ZeroTier**: `zerotier-cli join <network>`; в ZeroTier Central добавить managed route `192.168.1.0/24 via <ZeroTier IP роутера>`; интерфейс `zt*` добавить в firewall-зону с доступом к LAN и `input ACCEPT`.
-- **LuCI**: `http://192.168.1.1/` (uhttpd без HTTPS).
+- **FTP**: отдельный пользователь (не root), `local_root=/mnt/usb`, `check_shell=NO`; пассивный режим — открыть порт 21 и диапазон passive-портов либо добавить `zt*` в зону `lan`.
+- **ZeroTier**: введёте Network ID на странице LuCI → join; в ZeroTier Central добавить managed route `192.168.1.0/24 via <ZeroTier IP роутера>`; интерфейс `zt*` добавить в firewall-зону с доступом к LAN и `input ACCEPT`.
 
 ## Если образ не влез
 

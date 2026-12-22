@@ -1,0 +1,17 @@
+{
+	"luci-app-vsftpd": {
+		"description": "Grant UCI and RPC access for luci-app-vsftpd",
+		"read": {
+			"uci": [ "vsftpd" ],
+			"ubus": {
+				"luci.vsftpd": [ "get_config" ]
+			}
+		},
+		"write": {
+			"uci": [ "vsftpd" ],
+			"ubus": {
+				"luci.vsftpd": [ "set_config", "restart" ]
+			}
+		}
+	}
+}

@@ -1,0 +1,84 @@
+#!/usr/bin/env ucode
+'use strict';
+
+import { cursor } from 'uci';
+
+const CONFIG = 'vsftpd';
+
+function shell_quote(s) {
+	if (s == null || s == '') return "''";
+	return "'" + replace(s, "'", "'\\''") + "'";
+}
+
+function read_config() {
+	const c = cursor();
+	c.load(CONFIG);
+	let section = c.get_first(CONFIG, 'global');
+	let result = {};
+	if (section) {
+		result.enabled = (c.get(CONFIG, section, 'disabled') === '0') ? '1' : '0';
+		result.listen_port = c.get(CONFIG, section, 'listen_port') || '21';
+		result.anonymous_enable = c.get(CONFIG, section, 'anonymous_enable') || '0';
+		result.local_enable = c.get(CONFIG, section, 'local_enable') || '1';
+		result.write_enable = c.get(CONFIG, section, 'write_enable') || '1';
+		result.local_root = c.get(CONFIG, section, 'local_root') || '/mnt/usb';
+		result.check_shell = c.get(CONFIG, section, 'check_shell') || '0';
+		result.pasv_min_port = c.get(CONFIG, section, 'pasv_min_port') || '';
+		result.pasv_max_port = c.get(CONFIG, section, 'pasv_max_port') || '';
+	} else {
+		result.enabled = '0';
+		result.listen_port = '21';
+		result.anonymous_enable = '0';
+		result.local_enable = '1';
+		result.write_enable = '1';
+		result.local_root = '/mnt/usb';
+		result.check_shell = '0';
+		result.pasv_min_port = '';
+		result.pasv_max_port = '';
+	}
+	uci.unload();
+	return { vsftpd: result };
+}
+
+function write_config(req) {
+	const data = req.args || {};
+	const cfg = data.config || {};
+	const c = cursor();
+	c.load(CONFIG);
+	let section = c.get_first(CONFIG, 'global');
+	if (!section) {
+		section = c.add(CONFIG, 'global');
+	}
+	c.set(CONFIG, section, 'disabled', (cfg.enabled == '1') ? '0' : '1');
+	c.set(CONFIG, section, 'listen_port', cfg.listen_port || '21');
+	c.set(CONFIG, section, 'anonymous_enable', cfg.anonymous_enable || '0');
+	c.set(CONFIG, section, 'local_enable', cfg.local_enable || '1');
+	c.set(CONFIG, section, 'write_enable', cfg.write_enable || '1');
+	c.set(CONFIG, section, 'local_root', cfg.local_root || '/mnt/usb');
+	c.set(CONFIG, section, 'check_shell', cfg.check_shell || '0');
+	if (cfg.pasv_min_port) c.set(CONFIG, section, 'pasv_min_port', cfg.pasv_min_port);
+	if (cfg.pasv_max_port) c.set(CONFIG, section, 'pasv_max_port', cfg.pasv_max_port);
+	c.commit(CONFIG);
+	uci.unload();
+	return { result: true };
+}
+
+function restart() {
+	system('/etc/init.d/vsftpd restart >/dev/null 2>&1');
+	return { result: true };
+}
+
+const methods = {
+	get_config: {
+		call: read_config
+	},
+	set_config: {
+		args: { config: {} },
+		call: write_config
+	},
+	restart: {
+		call: restart
+	}
+};
+
+return { 'luci.vsftpd': methods };

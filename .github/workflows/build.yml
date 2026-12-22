@@ -61,6 +61,13 @@ jobs:
             luci-mod-system luci-app-firewall \
             vsftpd zerotier usbutils
 
+      - name: Copy custom LuCI apps into OpenWrt package tree
+        working-directory: openwrt
+        run: |
+          cp -r "$GITHUB_WORKSPACE/package/luci-app-vsftpd" package/
+          cp -r "$GITHUB_WORKSPACE/package/luci-app-zerotier" package/
+          ls package/luci-app-vsftpd/Makefile package/luci-app-zerotier/Makefile
+
       - name: Configure
         working-directory: openwrt
         run: |
@@ -79,7 +86,9 @@ jobs:
             CONFIG_PACKAGE_kmod-usb-ohci \
             CONFIG_PACKAGE_kmod-usb-storage \
             CONFIG_PACKAGE_kmod-fs-exfat \
-            CONFIG_PACKAGE_luci-light; do
+            CONFIG_PACKAGE_luci-light \
+            CONFIG_PACKAGE_luci-app-vsftpd \
+            CONFIG_PACKAGE_luci-app-zerotier; do
             grep -q "^${sym}=y" .config || { echo "::error::$sym was not selected"; exit 1; }
           done
           grep -q '^CONFIG_PACKAGE_kmod-usb-ehci=y' .config || echo "::warning::kmod-usb-ehci (hidden dep of kmod-usb2) not visible in .config"
