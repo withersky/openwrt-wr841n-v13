@@ -1,0 +1,59 @@
+# OpenWrt 25.12.7 для TP-Link TL-WR841N v13 (MT7628AN, 8/64 МБ, USB-мод)
+
+Кастомный образ с включённым по DTS USB, минимальным LuCI, ZeroTier, FTP-шарой (`vsftpd`), Wi-Fi, switch и zram.
+
+## Состав
+
+- **USB**: `kmod-usb-ehci`, `kmod-usb-ohci`, `kmod-usb-storage`, `kmod-usb-storage-uas`, `kmod-fs-ext4`, `kmod-fs-vfat`, `kmod-fs-exfat`, `kmod-fs-ntfs3`, `block-mount`, `e2fsprogs`, `dosfstools`, `usbutils`, `lsblk`
+- **Сеть**: `kmod-mt7603`, `wpad-basic-mbedtls`, `iw`, `iwinfo`, `wireless-regdb`, `swconfig`
+- **Веб**: `luci-light`, `luci-theme-bootstrap`, `luci-mod-network`, `luci-mod-status`, `luci-mod-system`, `luci-app-firewall`, `uhttpd` (без TLS)
+- **Шара**: `vsftpd` (FTP; ksmbd/SMB намеренно исключён)
+- **VPN**: `zerotier`
+- **Память**: `kmod-zram`, `zram-swap`
+
+## Файлы
+
+- `patches/001-enable-usb.patch` — включает `&ehci` и `&ohci` в `mt7628an_tplink_tl-wr841n-v13.dts`.
+- `config.seed` — сид `.config` для сборки.
+- `.github/workflows/build.yml` — сборка образа в GitHub Actions.
+
+## Как собрать
+
+1. Запушить изменения в GitHub (или нажать **Run workflow** вручную на вкладке Actions).
+2. Дождаться окончания job `Build OpenWrt for TL-WR841N v13` (40–70 минут).
+3. Скачать артефакт `openwrt-25.12.7-tplink_tl-wr841n-v13`:
+   - `openwrt-25.12.7-ramips-mt76x8-tplink_tl-wr841n-v13-squashfs-sysupgrade.bin` — для прошивки через LuCI/SSH;
+   - `...-squashfs-tftp-recovery.bin` — аварийное восстановление по TFTP;
+   - `sha256sums` — контрольные суммы.
+4. Проверить хеш и прошить sysupgrade-образ. При переходе с официального образа использовать `sysupgrade -n` (чистая конфигурация).
+
+## После прошивки
+
+```sh
+dmesg | grep -i -E 'ehci|ohci|usb'
+lsusb
+lsblk
+free -m
+swapon --show
+```
+
+Настройка:
+
+- **zram**: проверить `swapon --show`; при необходимости ужать размер zram до 16–32 МБ (по умолчанию пакет может занять половину RAM).
+- **FTP**: `/etc/config/vsftpd` / `/etc/vsftpd.conf`, отдельный пользователь (не root), `local_root=/mnt/usb`, `check_shell=NO`; пассивный режим — открыть порт 21 и диапазон passive-портов либо добавить `zt*` в зону `lan`.
+- **ZeroTier**: `zerotier-cli join <network>`; в ZeroTier Central добавить managed route `192.168.1.0/24 via <ZeroTier IP роутера>`; интерфейс `zt*` добавить в firewall-зону с доступом к LAN и `input ACCEPT`.
+- **LuCI**: `http://192.168.1.1/` (uhttpd без HTTPS).
+
+## Если образ не влез
+
+Лимит раздела — 7808 КиБ. Если сборка упадёт на проверке размера или останется меньше 512 КиБ под overlay, убери из `config.seed`:
+
+```
+CONFIG_PACKAGE_kmod-fs-ntfs3
+CONFIG_PACKAGE_kmod-fs-exfat
+CONFIG_PACKAGE_usbutils
+CONFIG_PACKAGE_lsblk
+CONFIG_PACKAGE_dosfstools
+```
+
+оставив `kmod-fs-ext4` и `kmod-fs-vfat`. В крайнем случае перенеси `zerotier` и `vsftpd` на extroot (USB-флешку).

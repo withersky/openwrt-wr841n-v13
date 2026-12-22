@@ -1,0 +1,12 @@
+--- a/target/linux/ramips/dts/mt7628an_tplink_tl-wr841n-v13.dts
++++ b/target/linux/ramips/dts/mt7628an_tplink_tl-wr841n-v13.dts
+@@ -87,7 +87,7 @@
+ &ehci {
+-	status = "disabled";
++	status = "okay";
+ };
+ 
+ &ohci {
+-	status = "disabled";
++	status = "okay";
+ };
