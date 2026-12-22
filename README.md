@@ -4,7 +4,7 @@
 
 ## Состав
 
-- **USB**: `kmod-usb-ehci`, `kmod-usb-ohci`, `kmod-usb-storage`, `kmod-usb-storage-uas`, `kmod-fs-ext4`, `kmod-fs-vfat`, `kmod-fs-exfat`, `kmod-fs-ntfs3`, `block-mount`, `e2fsprogs`, `dosfstools`, `usbutils`, `lsblk`
+- **USB**: `kmod-usb2` (тянет скрытый `kmod-usb-ehci` с `ehci-hcd`/`ehci-platform`), `kmod-usb-ohci`, `kmod-usb-storage`, `kmod-usb-storage-uas`, `kmod-fs-ext4`, `kmod-fs-vfat`, `kmod-fs-exfat`, `kmod-fs-ntfs3`, `block-mount`, `e2fsprogs`, `dosfstools`, `usbutils`, `lsblk`
 - **Сеть**: `kmod-mt7603`, `wpad-basic-mbedtls`, `iw`, `iwinfo`, `wireless-regdb`, `swconfig`
 - **Веб**: `luci-light`, `luci-theme-bootstrap`, `luci-mod-network`, `luci-mod-status`, `luci-mod-system`, `luci-app-firewall`, `uhttpd` (без TLS)
 - **Шара**: `vsftpd` (FTP; ksmbd/SMB намеренно исключён)
