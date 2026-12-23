@@ -1,0 +1,11 @@
+#!/bin/sh
+
+# Keep vsftpd installed but disabled by default.
+# Configure via /etc/vsftpd.conf (stock config file), then enable via SSH:
+#   uci set vsftpd.global.disabled='0'
+#   uci commit vsftpd
+#   /etc/init.d/vsftpd enable
+#   /etc/init.d/vsftpd start
+uci -q set vsftpd.global.disabled='1'
+uci -q commit vsftpd
+exit 0

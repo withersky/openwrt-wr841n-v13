@@ -79,9 +79,8 @@ jobs:
       - name: Copy custom LuCI apps into OpenWrt package tree
         working-directory: openwrt
         run: |
-          cp -r "$GITHUB_WORKSPACE/package/luci-app-vsftpd" package/
           cp -r "$GITHUB_WORKSPACE/package/luci-app-zerotier" package/
-          ls package/luci-app-vsftpd/Makefile package/luci-app-zerotier/Makefile
+          ls package/luci-app-zerotier/Makefile
 
       - name: Copy firmware files overlay
         working-directory: openwrt
@@ -132,12 +131,12 @@ jobs:
             CONFIG_PACKAGE_kmod-usb-storage \
             CONFIG_PACKAGE_kmod-usb-storage-uas \
             CONFIG_PACKAGE_kmod-fs-exfat \
+            CONFIG_PACKAGE_kmod-fs-vfat \
             CONFIG_PACKAGE_block-mount \
             CONFIG_PACKAGE_luci-theme-openwrt \
             CONFIG_PACKAGE_uhttpd-mod-ubus \
             CONFIG_PACKAGE_luci-app-wol \
             CONFIG_PACKAGE_etherwake \
-            CONFIG_PACKAGE_luci-app-vsftpd \
             CONFIG_PACKAGE_luci-app-zerotier; do
             grep -q "^${sym}=y" .config || { echo "::error::$sym was not selected"; exit 1; }
           done

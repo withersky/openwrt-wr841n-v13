@@ -20,6 +20,7 @@ LUCI_DEPENDS:=+luci-base +zerotier
 define luci_zerotier_set_version
 	$(SED) 's|^readonly LUCI_ZEROTIER_VERSION=.*|readonly LUCI_ZEROTIER_VERSION="$(PKG_VERSION)"|' \
 		$(PKG_BUILD_DIR)/root/usr/libexec/rpcd/luci.zerotier
+	chmod 0755 $(PKG_BUILD_DIR)/root/usr/libexec/rpcd/luci.zerotier
 endef
 Hooks/Prepare/Post += luci_zerotier_set_version
 

@@ -87,8 +87,7 @@ log "Applying vsftpd passive-ports patch"
 apply_patch "$OPENWRT_DIR/feeds/packages" "$SRC/patches/002-vsftpd-passive-ports.patch"
 
 log "Copying custom LuCI packages"
-rm -rf "$OPENWRT_DIR/package/luci-app-vsftpd" "$OPENWRT_DIR/package/luci-app-zerotier"
-cp -r "$SRC/package/luci-app-vsftpd" "$OPENWRT_DIR/package/"
+rm -rf "$OPENWRT_DIR/package/luci-app-zerotier"
 cp -r "$SRC/package/luci-app-zerotier" "$OPENWRT_DIR/package/"
 
 OPENWRT_FULL_VERSION="${OPENWRT_VERSION}"
@@ -133,12 +132,12 @@ for sym in \
 	CONFIG_PACKAGE_kmod-usb-storage \
 	CONFIG_PACKAGE_kmod-usb-storage-uas \
 	CONFIG_PACKAGE_kmod-fs-exfat \
+	CONFIG_PACKAGE_kmod-fs-vfat \
 	CONFIG_PACKAGE_block-mount \
 	CONFIG_PACKAGE_luci-theme-openwrt \
 	CONFIG_PACKAGE_uhttpd-mod-ubus \
 	CONFIG_PACKAGE_luci-app-wol \
 	CONFIG_PACKAGE_etherwake \
-	CONFIG_PACKAGE_luci-app-vsftpd \
 	CONFIG_PACKAGE_luci-app-zerotier; do
 	grep -q "^${sym}=y" .config || fail "$sym was not selected"
 done
