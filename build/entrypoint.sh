@@ -91,9 +91,23 @@ rm -rf "$OPENWRT_DIR/package/luci-app-vsftpd" "$OPENWRT_DIR/package/luci-app-zer
 cp -r "$SRC/package/luci-app-vsftpd" "$OPENWRT_DIR/package/"
 cp -r "$SRC/package/luci-app-zerotier" "$OPENWRT_DIR/package/"
 
+OPENWRT_FULL_VERSION="${OPENWRT_VERSION}"
+if [ -f "$OPENWRT_DIR/include/version.mk" ]; then
+    VER="$(grep '^OPENWRT_VERSION:=' "$OPENWRT_DIR/include/version.mk" | head -1 | cut -d'=' -f2- | tr -d "'" | xargs)"
+    [ -n "$VER" ] && OPENWRT_FULL_VERSION="$VER"
+fi
+if [ -f "$OPENWRT_DIR/.version" ]; then
+    REV="$(cat "$OPENWRT_DIR/.version")"
+    OPENWRT_FULL_VERSION="${OPENWRT_FULL_VERSION}, ${REV}"
+fi
+log "OpenWrt full version: $OPENWRT_FULL_VERSION"
+
 log "Copying firmware files overlay"
 rm -rf "$OPENWRT_DIR/files"
 cp -r "$SRC/files" "$OPENWRT_DIR/"
+
+log "Setting build date in banner"
+sed -i "s/{{BUILD_DATETIME}}/$(date +'%Y-%m-%d %H:%M')/g; s/{{OPENWRT_FULL_VERSION}}/${OPENWRT_FULL_VERSION}/g" "$OPENWRT_DIR/files/etc/banner" "$OPENWRT_DIR/files/etc/config/system"
 
 log "Configuring"
 cp "$SRC/config.seed" "$OPENWRT_DIR/.config"

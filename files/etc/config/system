@@ -1,0 +1,5 @@
+config system
+	option hostname 'WR841N-v13'
+	option description 'Builded {{BUILD_DATETIME}} by Withersky!'
+	option timezone 'UTC'
+	option ttylogin '0'

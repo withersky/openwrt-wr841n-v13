@@ -89,6 +89,25 @@ jobs:
           cp -r "$GITHUB_WORKSPACE/files" .
           find files -type f -print
 
+      - name: Determine OpenWrt full version
+        working-directory: openwrt
+        run: |
+          FULL_VERSION="${OPENWRT_VERSION}"
+          if [ -f include/version.mk ]; then
+            VER=$(grep '^OPENWRT_VERSION:=' include/version.mk | head -1 | cut -d'=' -f2- | tr -d "'" | xargs)
+            [ -n "$VER" ] && FULL_VERSION="$VER"
+          fi
+          if [ -f .version ]; then
+            REV=$(cat .version)
+            FULL_VERSION="${FULL_VERSION}, ${REV}"
+          fi
+          echo "OPENWRT_FULL_VERSION=$FULL_VERSION" >> $GITHUB_ENV
+
+      - name: Set build date in banner
+        working-directory: openwrt
+        run: |
+          sed -i "s/{{BUILD_DATETIME}}/$(date +'%Y-%m-%d %H:%M')/g; s/{{OPENWRT_FULL_VERSION}}/${{ env.OPENWRT_FULL_VERSION }}/g" files/etc/banner files/etc/config/system
+
       - name: Configure
         working-directory: openwrt
         run: |
