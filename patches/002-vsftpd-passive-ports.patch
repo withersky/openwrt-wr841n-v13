@@ -1,0 +1,20 @@
+--- a/net/vsftpd/files/vsftpd.init
++++ b/net/vsftpd/files/vsftpd.init
+@@ -47,6 +47,8 @@
+ 		'dirmessage_enable:bool:1' \
+ 		'secure_chroot_dir:directory' \
+ 		'ftpd_banner:string' \
++		'pasv_min_port:port' \
++		'pasv_max_port:port' \
+ 		'session_support:bool:0' \
+ 		'syslog_enable:bool' \
+ 		'userlist_enable:bool' \
+@@ -108,6 +110,8 @@
+ 	[ -n "$listen_port" ] && { write_conf "listen_port" "$listen_port"; PORT="$listen_port"; }
+ 	[ -n "$local_umask" ] && write_conf "local_umask" "$local_umask"
+ 	[ -n "$local_root" ] && write_conf "local_root" "$local_root"
++	[ -n "$pasv_min_port" ] && write_conf "pasv_min_port" "$pasv_min_port"
++	[ -n "$pasv_max_port" ] && write_conf "pasv_max_port" "$pasv_max_port"
+ 	[ -n "$rsa_cert_file" ] && write_conf "rsa_cert_file" "$rsa_cert_file"
+ 	[ -n "$rsa_private_key_file" ] && write_conf "rsa_private_key_file" "$rsa_private_key_file"
+ 	[ -n "$userlist_file" ] && write_conf "userlist_file" "$userlist_file"

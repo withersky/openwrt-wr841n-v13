@@ -1,14 +1,27 @@
-# See /LICENSE for more information.
-# This is free software, licensed under the GNU General Public License v2.
+# SPDX-License-Identifier: GPL-3.0-only
+#
+# Copyright (C) 2022 ImmortalWrt.org
+# Copyright (C) 2026 Ser9ei
 
 include $(TOPDIR)/rules.mk
 
-LUCI_TITLE:=ZeroTier tunnel configuration
-LUCI_DEPENDS:=+luci-base +zerotier
-LUCI_PKGARCH:=all
+PKG_NAME:=luci-app-zerotier
+PKG_MAINTAINER:=Ser9ei <it4notice@proton.me>
+PKG_LICENSE:=GPL-3.0-only
+PKG_VERSION:=1.2.4
+PKG_RELEASE:=1
+PKG_PO_VERSION:=$(PKG_VERSION)-r$(PKG_RELEASE)
 
-PKG_LICENSE:=GPL-2.0
-PKG_MAINTAINER:=OpenWrt
+LUCI_TITLE:=LuCI for ZeroTier
+LUCI_URL:=https://github.com/Ser9ei/luci-app-zerotier/
+LUCI_DESCRIPTION:=Provides Web UI for ZeroTier Service.
+LUCI_DEPENDS:=+luci-base +zerotier
+
+define luci_zerotier_set_version
+	$(SED) 's|^readonly LUCI_ZEROTIER_VERSION=.*|readonly LUCI_ZEROTIER_VERSION="$(PKG_VERSION)"|' \
+		$(PKG_BUILD_DIR)/root/usr/libexec/rpcd/luci.zerotier
+endef
+Hooks/Prepare/Post += luci_zerotier_set_version
 
 include $(TOPDIR)/feeds/luci/luci.mk
 

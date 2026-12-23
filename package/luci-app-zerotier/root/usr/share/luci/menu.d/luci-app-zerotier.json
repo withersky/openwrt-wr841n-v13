@@ -1,22 +1,13 @@
 {
 	"admin/services/zerotier": {
 		"title": "ZeroTier",
-		"order": 50,
-		"action": {
-			"type": "firstchild"
-		},
-		"depends": {
-			"acl": [ "luci-app-zerotier" ],
-			"uci": { "zerotier": true }
-		}
-	},
-
-	"admin/services/zerotier/config": {
-		"title": "Configuration",
-		"order": 1,
+		"order": 90,
 		"action": {
 			"type": "view",
-			"path": "zerotier/config"
+			"path": "zerotier/overview"
+		},
+		"depends": {
+			"acl": [ "luci-app-zerotier" ]
 		}
 	}
 }

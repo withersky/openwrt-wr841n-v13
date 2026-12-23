@@ -1,0 +1,10 @@
+#!/bin/sh
+
+# Remove the stock public ZeroTier "Earth" test network from the firmware
+# defaults so enabling ZeroTier never joins 8056c2e21c000001 implicitly.
+if [ "$(uci -q get zerotier.earth.id)" = "8056c2e21c000001" ]; then
+	uci -q delete zerotier.earth
+	uci -q commit zerotier
+fi
+
+exit 0

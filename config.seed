@@ -2,14 +2,22 @@ CONFIG_TARGET_ramips=y
 CONFIG_TARGET_ramips_mt76x8=y
 CONFIG_TARGET_ramips_mt76x8_DEVICE_tplink_tl-wr841n-v13=y
 
-# Минимальный веб (LuCI-light, без TLS и лишних тем/локализаций)
-CONFIG_PACKAGE_luci-light=y
-CONFIG_PACKAGE_luci-theme-bootstrap=y
+# Пакетный менеджер apk в консоли (в 25.12 используется по умолчанию, фиксируем явно)
+CONFIG_USE_APK=y
+CONFIG_PACKAGE_apk-mbedtls=y
+
+# Минимальный веб: без luci-light (он тянет bootstrap), с лёгкой темой openwrt
+CONFIG_PACKAGE_luci-base=y
+CONFIG_PACKAGE_luci-theme-openwrt=y
 CONFIG_PACKAGE_luci-mod-network=y
 CONFIG_PACKAGE_luci-mod-status=y
 CONFIG_PACKAGE_luci-mod-system=y
 CONFIG_PACKAGE_luci-app-firewall=y
+CONFIG_PACKAGE_luci-proto-ppp=y
+CONFIG_PACKAGE_luci-proto-ipv6=y
+CONFIG_PACKAGE_rpcd-mod-rrdns=y
 CONFIG_PACKAGE_uhttpd=y
+CONFIG_PACKAGE_uhttpd-mod-ubus=y
 
 # Wi-Fi и switch
 CONFIG_PACKAGE_kmod-mt7603=y
@@ -19,15 +27,12 @@ CONFIG_PACKAGE_iwinfo=y
 CONFIG_PACKAGE_wireless-regdb=y
 CONFIG_PACKAGE_swconfig=y
 
-# USB и ФС
+# USB 2.0 (EHCI) и ФС: только высокоскоростные устройства, без USB 1.1 (OHCI)
 CONFIG_PACKAGE_kmod-usb2=y
-CONFIG_PACKAGE_kmod-usb-ohci=y
 CONFIG_PACKAGE_kmod-usb-storage=y
 CONFIG_PACKAGE_kmod-usb-storage-uas=y
 CONFIG_PACKAGE_kmod-fs-exfat=y
 CONFIG_PACKAGE_block-mount=y
-CONFIG_PACKAGE_usbutils=y
-CONFIG_PACKAGE_lsblk=y
 
 # FTP-шара (вместо ksmbd), ZeroTier, zram
 CONFIG_PACKAGE_vsftpd=y
@@ -35,6 +40,9 @@ CONFIG_PACKAGE_zerotier=y
 CONFIG_PACKAGE_kmod-zram=y
 CONFIG_PACKAGE_zram-swap=y
 
-# Собственные LuCI-страницы (вариант 2: свой интерфейс вместо отсутствующего luci-app-vsftpd/zerotier в фидах)
+# Wake-on-LAN
+CONFIG_PACKAGE_luci-app-wol=y
+
+# Собственные/вендоренные LuCI-страницы (luci-app-vsftpd/zerotier отсутствуют в фидах)
 CONFIG_PACKAGE_luci-app-vsftpd=y
 CONFIG_PACKAGE_luci-app-zerotier=y

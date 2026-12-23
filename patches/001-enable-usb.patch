@@ -7,6 +7,5 @@
  };
  
  &ohci {
--	status = "disabled";
-+	status = "okay";
+ 	status = "disabled";
  };
