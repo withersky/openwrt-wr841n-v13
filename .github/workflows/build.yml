@@ -106,7 +106,7 @@ jobs:
       - name: Set build date in banner
         working-directory: openwrt
         run: |
-          sed -i "s/{{BUILD_DATETIME}}/$(date +'%Y-%m-%d %H:%M')/g; s/{{OPENWRT_FULL_VERSION}}/${{ env.OPENWRT_FULL_VERSION }}/g" files/etc/banner files/etc/config/system
+          sed -i "s/{{BUILD_DATETIME}}/$(date -u +'%Y-%m-%d %H:%M UTC')/g; s/{{OPENWRT_FULL_VERSION}}/${{ env.OPENWRT_FULL_VERSION }}/g" files/etc/banner files/etc/config/system
 
       - name: Configure
         working-directory: openwrt

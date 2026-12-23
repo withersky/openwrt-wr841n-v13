@@ -107,7 +107,7 @@ rm -rf "$OPENWRT_DIR/files"
 cp -r "$SRC/files" "$OPENWRT_DIR/"
 
 log "Setting build date in banner"
-sed -i "s/{{BUILD_DATETIME}}/$(date +'%Y-%m-%d %H:%M')/g; s/{{OPENWRT_FULL_VERSION}}/${OPENWRT_FULL_VERSION}/g" "$OPENWRT_DIR/files/etc/banner" "$OPENWRT_DIR/files/etc/config/system"
+sed -i "s/{{BUILD_DATETIME}}/$(date -u +'%Y-%m-%d %H:%M UTC')/g; s/{{OPENWRT_FULL_VERSION}}/${OPENWRT_FULL_VERSION}/g" "$OPENWRT_DIR/files/etc/banner" "$OPENWRT_DIR/files/etc/config/system"
 
 log "Configuring"
 cp "$SRC/config.seed" "$OPENWRT_DIR/.config"
