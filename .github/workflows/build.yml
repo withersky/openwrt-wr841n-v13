@@ -140,6 +140,8 @@ jobs:
             CONFIG_PACKAGE_luci-app-zerotier; do
             grep -q "^${sym}=y" .config || { echo "::error::$sym was not selected"; exit 1; }
           done
+          grep -q '^CONFIG_KERNEL_SWAP=y' .config || { echo "::error::CONFIG_KERNEL_SWAP was not enabled (needed for zram on SMALL_FLASH target)"; exit 1; }
+          grep -q '^CONFIG_KERNEL_ZRAM_DEF_COMP_LZORLE=y' .config || { echo "::error::lzo-rle zram compressor was not selected"; exit 1; }
           grep -q '^CONFIG_PACKAGE_kmod-usb-ehci=y' .config || echo "::warning::kmod-usb-ehci (hidden dep of kmod-usb2) not visible in .config"
 
       - name: Download source packages

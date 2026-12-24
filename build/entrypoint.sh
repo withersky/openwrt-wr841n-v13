@@ -122,6 +122,8 @@ if grep -q '^CONFIG_PACKAGE_luci-theme-bootstrap=y' .config; then
 	fail "luci-theme-bootstrap must not be included"
 fi
 grep -q '^CONFIG_PACKAGE_luci-base=y' .config || fail "luci-base was not selected"
+grep -q '^CONFIG_KERNEL_SWAP=y' .config || fail "CONFIG_KERNEL_SWAP was not enabled (needed for zram on SMALL_FLASH target)"
+grep -q '^CONFIG_KERNEL_ZRAM_DEF_COMP_LZORLE=y' .config || fail "lzo-rle zram compressor was not selected"
 
 for sym in \
 	CONFIG_PACKAGE_apk-mbedtls \

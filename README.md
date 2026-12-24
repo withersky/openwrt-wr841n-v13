@@ -9,7 +9,7 @@
 - **Веб**: `luci-base`, `luci-theme-openwrt` (лёгкая классическая тема вместо `luci-theme-bootstrap`), `luci-mod-network`, `luci-mod-status`, `luci-mod-system`, `luci-app-firewall`, `luci-proto-ppp`, `luci-proto-ipv6`, `rpcd-mod-rrdns`, `uhttpd` + `uhttpd-mod-ubus` (без TLS). `luci-light` не используется, т.к. тянет `luci-theme-bootstrap`.
 - **Шара**: `vsftpd` (FTP; installed, disabled by default; configure via SSH)
 - **VPN**: `zerotier` + `luci-app-zerotier` (Ser9ei v1.2.4: конфигурация сетей через UCI, статус, пиры, управление сервисом)
-- **Память**: `kmod-zram`, `zram-swap` (по умолчанию 24 МиБ, `lzo-rle`)
+- **Память**: `kmod-zram`, `zram-swap` (по умолчанию 20 МиБ, `lzo-rle`); в `config.seed` принудительно включён `CONFIG_KERNEL_SWAP=y`, т.к. для `mt76x8` (`SMALL_FLASH`) своп по умолчанию выключен
 - **Прочее**: `apk` (`apk-mbedtls`) в консоли, `luci-app-wol` + `etherwake` (Wake-on-LAN, меню Services → Wake on LAN)
 
 ## Файлы
@@ -63,13 +63,13 @@ dmesg | grep -i usb
 cat /proc/partitions
 block info
 free -m
-swapon --show
+swapon -s
 ```
 
 Настройка:
 
 - **LuCI**: `http://192.168.1.1/` (uhttpd без HTTPS). В меню **Services** и **Services → ZeroTier** появятся свои страницы настройки.
-- **zram**: по умолчанию 24 МиБ (`zram_size_mb=24`) и алгоритм `lzo-rle`; проверить `swapon --show` и `/etc/init.d/zram status`. Размер можно поменять в LuCI (**System → System → ZRam Settings**) или через `uci set system.@system[0].zram_size_mb=...`.
+- **zram**: по умолчанию 20 МиБ (`zram_size_mb=20`) и алгоритм `lzo-rle`; проверить `free -m`, `swapon -s` и `/etc/init.d/zram status` (в LuCI — **Status → Overview → Memory**, строка Swap). Размер и алгоритм меняются через UCI: `uci set system.@system[0].zram_size_mb=...; uci set system.@system[0].zram_comp_algo=lzo-rle; uci commit system; /etc/init.d/zram restart`.
 - **FTP**: `vsftpd` установлен и выключен по умолчанию. Включить и настроить через SSH: `uci set vsftpd.global.disabled=0; uci set vsftpd.global.local_root=/mnt/usb; uci commit vsftpd; /etc/init.d/vsftpd enable; /etc/init.d/vsftpd start`\n- **ZeroTier**: дефолтная публичная сеть `earth` удаляется автоматически при первом запуске; введите свой Network ID на странице LuCI → join. В ZeroTier Central добавьте managed route `192.168.1.0/24 via <ZeroTier IP роутера>`, интерфейс `zt*` добавьте в firewall-зону с доступом к LAN и `input ACCEPT`.
 
 ## Если образ не влез

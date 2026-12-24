@@ -1,14 +1,14 @@
 #!/bin/sh
 
 # zram defaults for the 64 MB RAM TL-WR841N v13.
-# 24 MiB caps uncompressed swap usage while leaving RAM headroom for
+# 20 MiB caps uncompressed swap usage while leaving RAM headroom for
 # ZeroTier/LuCI peaks; lzo-rle is the best algorithm available in this kernel.
 set_default() {
 	uci -q get "system.@system[0].$1" >/dev/null 2>&1 || \
 		uci -q set "system.@system[0].$1=$2"
 }
 
-set_default zram_size_mb 24
+set_default zram_size_mb 20
 set_default zram_comp_algo lzo-rle
 
 uci -q commit system
