@@ -96,7 +96,8 @@ log "Installing required feed packages"
 	luci-base luci-theme-openwrt luci-mod-network luci-mod-status \
 	luci-mod-system luci-app-firewall luci-proto-ppp luci-proto-ipv6 \
 	rpcd-mod-rrdns luci-app-wol \
-	vsftpd zerotier etherwake
+	vsftpd zerotier etherwake \
+	p910nd luci-app-p910nd
 
 log "Applying OpenWrt theme custom CSS patch"
 apply_patch "$OPENWRT_DIR/feeds/luci" "$SRC/patches/003-openwrt-theme-custom-css.patch"
@@ -192,11 +193,15 @@ for variant in $SELECTED_VARIANTS; do
 		for sym in \
 			CONFIG_PACKAGE_vsftpd \
 			CONFIG_PACKAGE_kmod-usb2 \
+			CONFIG_PACKAGE_kmod-usb-ohci \
 			CONFIG_PACKAGE_kmod-usb-storage \
 			CONFIG_PACKAGE_kmod-usb-storage-uas \
 			CONFIG_PACKAGE_kmod-fs-exfat \
 			CONFIG_PACKAGE_kmod-fs-vfat \
-			CONFIG_PACKAGE_block-mount; do
+			CONFIG_PACKAGE_block-mount \
+			CONFIG_PACKAGE_kmod-usb-printer \
+			CONFIG_PACKAGE_p910nd \
+			CONFIG_PACKAGE_luci-app-p910nd; do
 			grep -q "^${sym}=y" .config || fail "$sym was not selected ($variant)"
 		done
 	else

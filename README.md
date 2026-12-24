@@ -7,7 +7,7 @@
 
 | Вариант | Что входит | Префикс образа |
 | --- | --- | --- |
-| `usb` | Всё из общего состава + USB 2.0 (EHCI), USB-накопители, exFAT/FAT32, `block-mount`, FTP-шара (`vsftpd`) | `openwrt-<версия>-usb-...` |
+| `usb` | Всё из общего состава + USB 2.0 (EHCI) и USB 1.1 (OHCI), USB-накопители, exFAT/FAT32, `block-mount`, FTP-шара (`vsftpd`), сервер печати (`p910nd` + `luci-app-p910nd` + `kmod-usb-printer`) | `openwrt-<версия>-usb-...` |
 | `no-usb` | Общий состав без USB-стека, ФС для флешек, `block-mount` и `vsftpd`; патч DTS с `&ehci` не применяется | `openwrt-<версия>-no-usb-...` |
 
 ## Состав
@@ -22,8 +22,9 @@
 
 Дополнительно в варианте `usb`:
 
-- **USB**: `kmod-usb2` (тянет скрытый `kmod-usb-ehci` с `ehci-hcd`/`ehci-platform`; поддержка высокоскоростных USB 2.0 флешек), `kmod-usb-storage`, `kmod-usb-storage-uas`, `kmod-fs-exfat` + `kmod-fs-vfat` (флешка в exFAT или FAT32), `block-mount`. USB 1.1/OHCI (`kmod-usb-ohci`) и диагностические `usbutils`/`lsblk` намеренно исключены для экономии флеша.
+- **USB**: `kmod-usb2` (тянет скрытый `kmod-usb-ehci` с `ehci-hcd`/`ehci-platform`; поддержка высокоскоростных USB 2.0 флешек), `kmod-usb-ohci` (USB 1.1/OHCI для старых устройств), `kmod-usb-storage`, `kmod-usb-storage-uas`, `kmod-fs-exfat` + `kmod-fs-vfat` (флешка в exFAT или FAT32), `block-mount`. Диагностические `usbutils`/`lsblk` намеренно исключены для экономии флеша.
 - **Шара**: `vsftpd` (FTP; installed, disabled by default; configure via SSH)
+- **Печать**: `p910nd` (RAW print-сервер на порту 9100), `luci-app-p910nd` (страница настройки в **LuCI → Services → p910nd**) и `kmod-usb-printer` (поддержка USB-принтеров). Пакеты входят в образ; подключите USB-принтер и включите сервис по SSH или в LuCI.
 
 ## Файлы
 
@@ -140,6 +141,15 @@ block info
 free -m
 swapon -s
 ```
+
+- **Печать**: подключите USB-принтер, убедитесь, что устройство появилось (`dmesg | grep -i usb`, `ls /dev/usb/lp0`), затем включите сервис:
+  ```sh
+  uci set p910nd.@p910nd[0].enabled='1'
+  uci commit p910nd
+  /etc/init.d/p910nd enable
+  /etc/init.d/p910nd start
+  ```
+  Настройте в **LuCI → Services → p910nd** (по умолчанию порт `9100`, устройство `/dev/usb/lp0`). В Windows добавьте сетевой принтер по IP роутера, порт `9100`, протокол RAW (Raw TCP).
 
 Для обоих вариантов достаточно проверить память:
 
