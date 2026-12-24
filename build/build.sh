@@ -6,6 +6,7 @@ BUILD_DIR="$ROOT_DIR/build"
 OUT_DIR="$BUILD_DIR/out"
 IMAGE="${IMAGE:-openwrt-wr841n-builder:local}"
 OPENWRT_VERSION="${OPENWRT_VERSION:-v25.12.7}"
+VARIANTS="${VARIANTS:-usb no-usb}"
 
 if ! command -v docker >/dev/null 2>&1; then
 	echo "ERROR: docker is not installed or not in PATH" >&2
@@ -21,6 +22,7 @@ RUN_ARGS=(
 	-e "LOCAL_UID=$(id -u)"
 	-e "LOCAL_GID=$(id -g)"
 	-e "OPENWRT_VERSION=$OPENWRT_VERSION"
+	-e "VARIANTS=$VARIANTS"
 	-e "JOBS=${JOBS:-}"
 	-v "$ROOT_DIR:/src:ro"
 	-v "$OUT_DIR:/out"

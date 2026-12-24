@@ -1,0 +1,75 @@
+#!/bin/sh
+
+# ZeroTier firewall defaults for fresh installs.
+#
+# ZeroTier creates raw interfaces named ztXXXXXXXX; firewall4 supports the
+# trailing-plus wildcard, so "zt+" covers every joined network without a
+# per-interface hotplug script.
+#
+# The zone is closed by default (input/forward REJECT): router services and
+# LAN hosts are not reachable over ZeroTier until the user enables a template
+# rule or adds forwarding in LuCI. The disabled templates are visible in
+# Network -> Firewall under Traffic Rules and Port Forwards.
+
+zone_exists() {
+	local name="$1" section
+
+	for section in $(uci -q show firewall | sed -n 's/^firewall\.\([^.]*\)=zone$/\1/p'); do
+		[ "$(uci -q get "firewall.${section}.name")" = "$name" ] && return 0
+	done
+
+	return 1
+}
+
+changed=0
+
+if ! zone_exists zerotier; then
+	uci -q set firewall.zerotier_zone=zone
+	uci -q set firewall.zerotier_zone.name='zerotier'
+	uci -q set firewall.zerotier_zone.input='REJECT'
+	uci -q set firewall.zerotier_zone.output='ACCEPT'
+	uci -q set firewall.zerotier_zone.forward='REJECT'
+	uci -q set firewall.zerotier_zone.masq='1'
+	uci -q set firewall.zerotier_zone.mtu_fix='1'
+	uci -q add_list firewall.zerotier_zone.device='zt+'
+	changed=1
+fi
+
+if ! uci -q get firewall.zerotier_router_ssh >/dev/null 2>&1; then
+	uci -q set firewall.zerotier_router_ssh=rule
+	uci -q set firewall.zerotier_router_ssh.name='ZeroTier to Router SSH'
+	uci -q set firewall.zerotier_router_ssh.enabled='0'
+	uci -q set firewall.zerotier_router_ssh.src='zerotier'
+	uci -q set firewall.zerotier_router_ssh.proto='tcp'
+	uci -q set firewall.zerotier_router_ssh.dest_port='22'
+	uci -q set firewall.zerotier_router_ssh.target='ACCEPT'
+	changed=1
+fi
+
+if ! uci -q get firewall.zerotier_router_luci >/dev/null 2>&1; then
+	uci -q set firewall.zerotier_router_luci=rule
+	uci -q set firewall.zerotier_router_luci.name='ZeroTier to Router LuCI'
+	uci -q set firewall.zerotier_router_luci.enabled='0'
+	uci -q set firewall.zerotier_router_luci.src='zerotier'
+	uci -q set firewall.zerotier_router_luci.proto='tcp'
+	uci -q set firewall.zerotier_router_luci.dest_port='80'
+	uci -q set firewall.zerotier_router_luci.target='ACCEPT'
+	changed=1
+fi
+
+if ! uci -q get firewall.zerotier_lan_example >/dev/null 2>&1; then
+	uci -q set firewall.zerotier_lan_example=redirect
+	uci -q set firewall.zerotier_lan_example.name='ZeroTier LAN forward example (edit, then enable)'
+	uci -q set firewall.zerotier_lan_example.enabled='0'
+	uci -q set firewall.zerotier_lan_example.src='zerotier'
+	uci -q set firewall.zerotier_lan_example.dest='lan'
+	uci -q set firewall.zerotier_lan_example.proto='tcp udp'
+	uci -q set firewall.zerotier_lan_example.src_dport='8080'
+	uci -q set firewall.zerotier_lan_example.dest_ip='192.168.1.100'
+	uci -q set firewall.zerotier_lan_example.dest_port='80'
+	changed=1
+fi
+
+[ "$changed" -eq 1 ] && uci -q commit firewall
+
+exit 0

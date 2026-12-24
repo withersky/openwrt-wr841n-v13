@@ -3,6 +3,6 @@
  |  _  ||  |  |  |      < |   |    W I R E L E S S
  |_____||________|___|__| |___|    F R E E D O M
 
- OpenWrt {{OPENWRT_FULL_VERSION}} for TP-Link TL-WR841N v13
+ OpenWrt {{OPENWRT_FULL_VERSION}} for TP-Link TL-WR841N v13 ({{VARIANT}})
  Builded {{BUILD_DATETIME}} by Withersky!
 

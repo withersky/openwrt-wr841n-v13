@@ -1,0 +1,2 @@
+# Вариант без USB: USB-стек, ФС для флешек, block-mount и vsftpd не включаются.
+# Общие пакеты (LuCI, Wi-Fi, ZeroTier, zram, WOL) задаются в config.seed.

@@ -1,0 +1,102 @@
+/* Neutral gray palette for luci-theme-openwrt (replaces stock blue accents). */
+
+body {
+	background-color: #4a4a4a;
+}
+
+@media screen and (min-width: 993px) {
+	#mainmenu ul li.selected > a {
+		color: #666;
+	}
+}
+
+.alert-message.notice,
+.cbi-tooltip.notice,
+.label.notice {
+	border-color: #555;
+	background: #eee;
+	color: #555;
+}
+
+#menubar .warning {
+	background-color: #555;
+}
+
+#indicators > :not([id="xhr_poll_status"]),
+#indicators > #xhr_poll_status > * {
+	background: #bbb !important;
+}
+
+#indicators > [data-style="inactive"],
+#indicators > * > #xhr_poll_status_off {
+	border: 1px solid #bbb;
+	color: #bbb !important;
+}
+
+.cbi-title-ref {
+	color: #666;
+}
+
+.btn:hover,
+.cbi-button:hover,
+.item:hover::after {
+	box-shadow: 0 0 3px #666;
+}
+
+.cbi-button-action,
+.cbi-button-apply,
+.cbi-button-reload,
+.cbi-button-edit {
+	border-color: #666;
+	color: #666;
+}
+
+.cbi-button-action.important,
+.cbi-page-actions .cbi-button-apply,
+.cbi-section-actions .cbi-button-edit {
+	background: #666;
+}
+
+.table.smalltext .tr:hover .td {
+	background-color: #e0e0e0;
+}
+
+.cbi-rowstyle-1 {
+	background-color: #f0f0f0;
+}
+
+.cbi-value-field var {
+	color: #555;
+}
+
+.cbi-dropdown:focus,
+.cbi-dynlist > .item:focus {
+	outline: 2px solid #666;
+}
+
+.cbi-dropdown[open] > ul.dropdown > li[selected] {
+	background: #d0d0d0;
+}
+
+.cbi-dropdown[open] > ul.dropdown > li.focus,
+.cbi-dropdown[open] > ul.dropdown > li:hover {
+	background: linear-gradient(90deg, #c8c8c8 0%, #aaa 100%);
+}
+
+.cbi-progressbar > div {
+	background: #bbb;
+}
+
+.ifacebox-head.active {
+	background: #bbb;
+}
+
+@media screen and (max-width: 992px) {
+	.cbi-section-table-row:hover {
+		border: 1px solid #4a4a4a;
+	}
+
+	.tr[data-title]::before {
+		background: #eee;
+	}
+}

@@ -1,0 +1,10 @@
+# USB 2.0 (EHCI) и ФС: только высокоскоростные устройства, без USB 1.1 (OHCI)
+CONFIG_PACKAGE_kmod-usb2=y
+CONFIG_PACKAGE_kmod-usb-storage=y
+CONFIG_PACKAGE_kmod-usb-storage-uas=y
+CONFIG_PACKAGE_kmod-fs-exfat=y
+CONFIG_PACKAGE_kmod-fs-vfat=y
+CONFIG_PACKAGE_block-mount=y
+
+# FTP-шара (вместо ksmbd)
+CONFIG_PACKAGE_vsftpd=y
