@@ -4,5 +4,6 @@
  |_____||________|___|__| |___|    F R E E D O M
 
  OpenWrt {{OPENWRT_FULL_VERSION}} for TP-Link TL-WR841N v13 ({{VARIANT}})
+ (MediaTek MT7628N, 8 MiB flash, 64 MiB RAM)
  Built {{BUILD_DATETIME}} by Withersky!
-
+ 
