@@ -1,13 +1,13 @@
 # OpenWrt 25.12.7 для TP-Link TL-WR841N v13 (MT7628AN, 8/64 МБ, USB-мод)
 
 Кастомные образы для TL-WR841N v13: с поддержкой USB и без неё. Общая база —
-минимальный LuCI, ZeroTier, Wi-Fi, switch, zram и Wake-on-LAN.
+минимальный LuCI, ZeroTier, Wi-Fi, switch, zram и Wake-on-LAN (через `etherwake` в CLI).
 
 ## Варианты
 
 | Вариант | Что входит | Префикс образа |
 | --- | --- | --- |
-| `usb` | Всё из общего состава + USB 2.0 (EHCI) и USB 1.1 (OHCI), USB-накопители, exFAT/FAT32, `block-mount`, FTP-шара (`vsftpd`), сервер печати (`p910nd` + `luci-app-p910nd` + `kmod-usb-printer`) | `openwrt-<версия>-usb-...` |
+| `usb` | Всё из общего состава + USB 2.0 (EHCI) и USB 1.1 (OHCI), USB-накопители, exFAT/FAT32, `block-mount`, FTP-шара (`vsftpd`) | `openwrt-<версия>-usb-...` |
 | `no-usb` | Общий состав без USB-стека, ФС для флешек, `block-mount` и `vsftpd`; патч DTS с `&ehci` не применяется | `openwrt-<версия>-no-usb-...` |
 
 ## Состав
@@ -18,13 +18,12 @@
 - **Веб**: `luci-base`, `luci-theme-openwrt` (лёгкая классическая тема вместо `luci-theme-bootstrap`), `luci-mod-network`, `luci-mod-status`, `luci-mod-system`, `luci-app-firewall`, `luci-proto-ppp`, `luci-proto-ipv6`, `rpcd-mod-rrdns`, `uhttpd` + `uhttpd-mod-ubus` (без TLS). `luci-light` не используется, т.к. тянет `luci-theme-bootstrap`.
 - **VPN**: `zerotier` + `luci-app-zerotier` (Ser9ei v1.2.4: конфигурация сетей через UCI, статус, пиры, управление сервисом)
 - **Память**: `kmod-zram`, `zram-swap` (по умолчанию 20 МиБ, `lzo-rle`); в `config.seed` принудительно включён `CONFIG_KERNEL_SWAP=y`, т.к. для `mt76x8` (`SMALL_FLASH`) своп по умолчанию выключен
-- **Прочее**: `apk` (`apk-mbedtls`) в консоли, `luci-app-wol` + `etherwake` (Wake-on-LAN, меню Services → Wake on LAN)
+- **Прочее**: `apk` (`apk-mbedtls`) в консоли, `etherwake` (Wake-on-LAN, командная строка/SSH; LuCI-апплет `luci-app-wol` удалён)
 
 Дополнительно в варианте `usb`:
 
 - **USB**: `kmod-usb2` (тянет скрытый `kmod-usb-ehci` с `ehci-hcd`/`ehci-platform`; поддержка высокоскоростных USB 2.0 флешек), `kmod-usb-ohci` (USB 1.1/OHCI для старых устройств), `kmod-usb-storage`, `kmod-usb-storage-uas`, `kmod-fs-exfat` + `kmod-fs-vfat` (флешка в exFAT или FAT32), `block-mount`. Диагностические `usbutils`/`lsblk` намеренно исключены для экономии флеша.
 - **Шара**: `vsftpd` (FTP; installed, disabled by default; configure via SSH)
-- **Печать**: `p910nd` (RAW print-сервер на порту 9100), `luci-app-p910nd` (страница настройки в **LuCI → Services → p910nd**) и `kmod-usb-printer` (поддержка USB-принтеров). Пакеты входят в образ; подключите USB-принтер и включите сервис по SSH или в LuCI.
 
 ## Файлы
 
@@ -141,15 +140,6 @@ block info
 free -m
 swapon -s
 ```
-
-- **Печать**: подключите USB-принтер, убедитесь, что устройство появилось (`dmesg | grep -i usb`, `ls /dev/usb/lp0`), затем включите сервис:
-  ```sh
-  uci set p910nd.@p910nd[0].enabled='1'
-  uci commit p910nd
-  /etc/init.d/p910nd enable
-  /etc/init.d/p910nd start
-  ```
-  Настройте в **LuCI → Services → p910nd** (по умолчанию порт `9100`, устройство `/dev/usb/lp0`). В Windows добавьте сетевой принтер по IP роутера, порт `9100`, протокол RAW (Raw TCP).
 
 Для обоих вариантов достаточно проверить память:
 

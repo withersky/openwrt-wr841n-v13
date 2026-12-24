@@ -36,8 +36,8 @@ CONFIG_KERNEL_SWAP=y
 CONFIG_KERNEL_ZRAM_BACKEND_LZO=y
 CONFIG_KERNEL_ZRAM_DEF_COMP_LZORLE=y
 
-# Wake-on-LAN
-CONFIG_PACKAGE_luci-app-wol=y
+# Wake-on-LAN (LuCI-апплет убран, etherwake остаётся для командной строки).
+CONFIG_PACKAGE_etherwake=y
 
 # Собственные/вендоренные LuCI-страницы (luci-app-zerotier отсутствуют в фидах)
 CONFIG_PACKAGE_luci-app-zerotier=y
