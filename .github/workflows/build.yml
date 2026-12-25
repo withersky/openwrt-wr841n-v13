@@ -176,8 +176,9 @@ jobs:
 
           ### Варианты
 
-          - **usb** — USB 2.0 (EHCI) и USB 1.1 (OHCI), USB-накопители, exFAT/FAT32, block-mount, FTP-шара (`vsftpd`);
-          - **no-usb** — без USB-стека, файловых систем для флешек, block-mount и `vsftpd`.
+          - **Общее** — LuCI, ZeroTier, zram, Wake-on-LAN (`etherwake` + `luci-app-wol`);
+          - **usb** — USB 2.0 (EHCI) и USB 1.1 (OHCI), USB-накопители, exFAT/FAT32, block-mount, печать по USB (`p910nd` + `luci-app-p910nd`), FTP-шара (`vsftpd`);
+          - **no-usb** — общий состав без USB-стека, файловых систем для флешек, block-mount, печати и `vsftpd`.
 
           ### Файлы
 

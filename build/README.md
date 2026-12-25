@@ -24,9 +24,9 @@ entrypoint клонирует и собирает OpenWrt, копирует го
 переиспользуются). Ход сборки выводится в консоль. Готовые файлы появятся в
 `build/out/`:
 
-- `build/out/usb/` — полный образ с USB и `vsftpd`;
+- `build/out/usb/` — полный образ с USB, печатью (`p910nd` + `luci-app-p910nd`) и `vsftpd`;
 - `build/out/no-usb/` — облегчённый образ без USB-стека, ФС для флешек,
-  `block-mount` и `vsftpd`.
+  `block-mount`, печати и `vsftpd`.
 
 В каждой папке:
 

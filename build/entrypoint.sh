@@ -103,8 +103,9 @@ log "Installing required feed packages"
 ./scripts/feeds install \
 	luci-base luci-theme-openwrt luci-mod-network luci-mod-status \
 	luci-mod-system luci-app-firewall luci-proto-ppp luci-proto-ipv6 \
-	rpcd-mod-rrdns \
-	vsftpd zerotier etherwake
+	rpcd-mod-rrdns luci-app-wol \
+	vsftpd zerotier etherwake \
+	p910nd luci-app-p910nd
 
 log "Applying OpenWrt theme custom CSS patch"
 apply_patch "$OPENWRT_DIR/feeds/luci" "$SRC/patches/003-openwrt-theme-custom-css.patch"
@@ -192,6 +193,7 @@ for variant in $SELECTED_VARIANTS; do
 		CONFIG_PACKAGE_zram-swap \
 		CONFIG_PACKAGE_luci-theme-openwrt \
 		CONFIG_PACKAGE_uhttpd-mod-ubus \
+		CONFIG_PACKAGE_luci-app-wol \
 		CONFIG_PACKAGE_etherwake \
 		CONFIG_PACKAGE_luci-app-zerotier; do
 		grep -q "^${sym}=y" .config || fail "$sym was not selected ($variant)"
@@ -206,12 +208,15 @@ for variant in $SELECTED_VARIANTS; do
 			CONFIG_PACKAGE_kmod-usb-storage-uas \
 			CONFIG_PACKAGE_kmod-fs-exfat \
 			CONFIG_PACKAGE_kmod-fs-vfat \
-			CONFIG_PACKAGE_block-mount; do
+			CONFIG_PACKAGE_block-mount \
+			CONFIG_PACKAGE_kmod-usb-printer \
+			CONFIG_PACKAGE_p910nd \
+			CONFIG_PACKAGE_luci-app-p910nd; do
 			grep -q "^${sym}=y" .config || fail "$sym was not selected ($variant)"
 		done
 	else
-		if grep -Eq '^CONFIG_PACKAGE_(kmod-usb[^=]*|kmod-fs-exfat|kmod-fs-vfat|block-mount|vsftpd)=y' .config; then
-			fail "no-usb variant must not select USB/FTP packages"
+		if grep -Eq '^CONFIG_PACKAGE_(kmod-usb[^=]*|kmod-fs-exfat|kmod-fs-vfat|block-mount|vsftpd|p910nd|luci-app-p910nd)=y' .config; then
+			fail "no-usb variant must not select USB/FTP/printing packages"
 		fi
 	fi
 
