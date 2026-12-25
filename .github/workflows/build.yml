@@ -12,6 +12,7 @@ on:
       - "files/**"
       - "package/**"
       - "patches/**"
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -52,6 +53,7 @@ jobs:
       VARIANT: ${{ matrix.variant }}
       VARIANTS: ${{ matrix.variant }}
       BUILD_DATETIME: ${{ needs.prepare.outputs.build_datetime }}
+      JOBS: 4
 
     steps:
       - name: Checkout build files
@@ -76,6 +78,9 @@ jobs:
             build/out/${{ matrix.variant }}/*squashfs-sysupgrade.bin
             build/out/${{ matrix.variant }}/*squashfs-tftp-recovery.bin
             build/out/${{ matrix.variant }}/sha256sums
+            build/out/${{ matrix.variant }}/.config
+            build/out/${{ matrix.variant }}/build.log
+          include-hidden-files: true
           if-no-files-found: error
 
       - name: Upload build log on failure
@@ -86,6 +91,7 @@ jobs:
           path: |
             build/out/${{ matrix.variant }}/build.log
             build/out/${{ matrix.variant }}/.config
+          include-hidden-files: true
           if-no-files-found: ignore
 
   release:
