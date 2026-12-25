@@ -47,6 +47,7 @@ entrypoint клонирует и собирает OpenWrt, копирует го
 - `JOBS=4` — число параллельных job'ов `make` (по умолчанию `nproc`).
 - `BUILD_DATETIME="2026-12-24 12:00:00 UTC"` — время сборки для баннера и
   `/etc/config/system` (по умолчанию текущее время UTC).
+- `IMAGE=openwrt-wr841n-builder:local` — имя локального Docker-образа билдера.
 
 Примеры:
 

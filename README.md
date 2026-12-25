@@ -23,12 +23,12 @@
 Дополнительно в варианте `usb`:
 
 - **USB**: `kmod-usb2` (тянет скрытый `kmod-usb-ehci` с `ehci-hcd`/`ehci-platform`; поддержка высокоскоростных USB 2.0 флешек), `kmod-usb-ohci` (USB 1.1/OHCI для старых устройств), `kmod-usb-storage`, `kmod-usb-storage-uas`, `kmod-fs-exfat` + `kmod-fs-vfat` (флешка в exFAT или FAT32), `block-mount`. Диагностические `usbutils`/`lsblk` намеренно исключены для экономии флеша.
-- **Шара**: `vsftpd` (FTP; installed, disabled by default; configure via SSH)
+- **Шара**: `vsftpd` (FTP; установлен, выключен по умолчанию через `95_vsftpd-disable`; настройка через SSH)
 
 ## Файлы
 
 - `config.seed` — общая часть `.config` для обоих вариантов.
-- `configs/usb.seed` — USB-пакеты, `vsftpd` и FTP-специфичные настройки для варианта `usb`.
+- `configs/usb.seed` — USB-пакеты и `vsftpd` для варианта `usb`.
 - `configs/no-usb.seed` — фрагмент для варианта `no-usb` (дополнительные пакеты не включаются).
 - `patches/001-enable-usb.patch` — включает `&ehci` (USB 2.0) и `&ohci` (USB 1.1) в `mt7628an_tplink_tl-wr841n-v13.dts`; применяется только для `usb`.
 - `patches/002-vsftpd-passive-ports.patch` — добавляет `pasv_min_port`/`pasv_max_port` в штатный init-скрипт `vsftpd` из feed `packages`; применяется только для `usb`.
@@ -36,7 +36,12 @@
 - `.github/workflows/build.yml` — сборка обоих вариантов в GitHub Actions (matrix) и автоматическая публикация GitHub Release с тегом вида `vГГГГ.ММ.ДД-ЧЧММСС` (UTC) после каждой сборки.
 - `build/` — простой одноразовый Docker-билдер (`build/README.md`).
 - `package/luci-app-zerotier/` — вендоренная версия [Ser9ei/luci-app-zerotier](https://github.com/Ser9ei/luci-app-zerotier) v1.2.4 (меню Services → ZeroTier).
-- `files/` — файловый оверлей прошивки: `uci-defaults`, которые убирают дефолтную сеть ZeroTier `earth`, создают закрытую firewall-зону `zerotier` с выключенными шаблонами правил и проброса порта, задают параметры zram и отключают `vsftpd` по умолчанию (последний файл попадает в образ только для `usb`), а также `www/luci-static/openwrt.org/custom.css` с серой палитрой темы.
+- `files/etc/banner`, `files/etc/config/system` — баннер (версия OpenWrt, вариант, время сборки) и системный конфиг NTP/hostname.
+- `files/etc/uci-defaults/20_zram-defaults` — zram 20 МиБ, алгоритм `lzo-rle`.
+- `files/etc/uci-defaults/41_zerotier-no-earth` — удаляет дефолтную публичную сеть ZeroTier `earth`.
+- `files/etc/uci-defaults/42_zerotier-firewall` — создаёт закрытую firewall-зону `zerotier` с выключенными шаблонами правил и проброса порта.
+- `files/etc/uci-defaults/95_vsftpd-disable` — отключает `vsftpd` по умолчанию; в образ `no-usb` этот файл не попадает.
+- `files/www/luci-static/openwrt.org/custom.css` — серая палитра темы.
 
 ## Тема LuCI
 
@@ -89,8 +94,8 @@
 Проверить хеш и прошить sysupgrade-образ. При переходе с официального образа
 использовать `sysupgrade -n` (чистая конфигурация).
 
-В баннере и `/etc/config/system` отображаются время сборки с секундами и
-вариант (`usb` или `no-usb`).
+В баннере отображаются версия OpenWrt, вариант (`usb` или `no-usb`) и время
+сборки с секундами; в `/etc/config/system` — время сборки.
 
 ### Вариант 2: Локально в Docker
 
@@ -126,9 +131,10 @@ OPENWRT_VERSION=v25.12.8 ./build/build.sh
 ```
 
 Если в новом релизе изменились исходники, к которым применяются патчи
-`patches/001-enable-usb.patch` или `patches/002-vsftpd-passive-ports.patch`,
-сборка `usb` остановится с ошибкой `patch does not apply cleanly`; патч нужно
-будет обновить под новый код. Вариант `no-usb` эти патчи не применяет.
+`patches/001-enable-usb.patch`, `patches/002-vsftpd-passive-ports.patch` или
+`patches/003-openwrt-theme-custom-css.patch`, сборка остановится с ошибкой
+`patch does not apply cleanly`; патч нужно будет обновить под новый код.
+Вариант `no-usb` не применяет патчи `001` и `002`, но применяет `003`.
 
 ## После прошивки
 
@@ -151,18 +157,18 @@ swapon -s
 
 Настройка:
 
-- **LuCI**: `http://192.168.1.1/` (uhttpd без HTTPS). В меню **Services** и **Services → ZeroTier** появятся свои страницы настройки.
+- **LuCI**: `http://192.168.1.1/` (uhttpd без HTTPS). В меню **Services → ZeroTier** появятся страницы настройки ZeroTier.
 - **zram**: по умолчанию 20 МиБ (`zram_size_mb=20`) и алгоритм `lzo-rle`; проверить `free -m`, `swapon -s` и `/etc/init.d/zram status` (в LuCI — **Status → Overview → Memory**, строка Swap). Размер и алгоритм меняются через UCI: `uci set system.@system[0].zram_size_mb=...; uci set system.@system[0].zram_comp_algo=lzo-rle; uci commit system; /etc/init.d/zram restart`.
-- **FTP** (только `usb`): `vsftpd` установлен и выключен по умолчанию. Включить и настроить через SSH: `uci set vsftpd.global.disabled=0; uci set vsftpd.global.local_root=/mnt/usb; uci commit vsftpd; /etc/init.d/vsftpd enable; /etc/init.d/vsftpd start`.
+- **FTP** (только `usb`): `vsftpd` установлен и выключен по умолчанию (`95_vsftpd-disable`). Штатно используется `/etc/vsftpd.conf` (параметр UCI `vsftpd.global.conf_file`). Отредактируй его (например, `local_root=/mnt/usb`), затем по SSH включи сервис: `uci set vsftpd.global.disabled='0'; uci commit vsftpd; /etc/init.d/vsftpd enable; /etc/init.d/vsftpd restart`. Если хочешь задавать параметры через UCI, удали `vsftpd.global.conf_file` (`uci -q delete vsftpd.global.conf_file`): тогда init сгенерирует конфиг из UCI-опций (`vsftpd.global.local_root`, а также `pasv_min_port`/`pasv_max_port`, поддержанные патчем `002-vsftpd-passive-ports.patch`).
 - **ZeroTier**: дефолтная публичная сеть `earth` удаляется автоматически при первом запуске; введите свой Network ID на странице LuCI → join. Firewall-зона `zerotier` создаётся автоматически (`42_zerotier-firewall`):
   - зона `zerotier` покрывает все интерфейсы `zt+` (wildcard `fw4`, hotplug не нужен), `input = REJECT`, `forward = REJECT`, `output = ACCEPT`, `masq = 1`, `mtu_fix = 1` — по умолчанию доступ к роутеру и LAN через ZeroTier закрыт;
   - в **Network → Firewall → Traffic Rules** добавлены выключенные шаблоны `ZeroTier to Router SSH` (TCP 22) и `ZeroTier to Router LuCI` (TCP 80): включи нужный, чтобы открыть конкретный порт роутера через его ZeroTier IP;
-  - в **Network → Firewall → Port Forwards** добавлен выключенный шаблон `ZeroTier LAN forward example` (порт `8080` tcp/udp на стороне ZeroTier → `192.168.1.100:80` в LAN): открой его, выбери внутренний IP/порты и включи.
+  - в **Network → Firewall → Port Forwards** добавлен выключенный шаблон `ZeroTier LAN forward example (edit, then enable)` (порт `8080` tcp/udp на стороне ZeroTier → `192.168.1.100:80` в LAN): открой его, выбери внутренний IP/порты и включи.
 
   Для доступа ко всей LAN без проброса отдельных портов добавь в **Network → Firewall → Zones** forwarding `zerotier → lan`, а в ZeroTier Central — managed route `192.168.1.0/24 via <ZeroTier IP роутера>` и включи managed routes на клиентах. Обратный доступ (LAN → ZeroTier) включается forwarding-правилом `lan → zerotier`. Если роутер должен работать exit node (интернет для ZeroTier-клиентов), дополнительно создай forwarding `zerotier → wan`.
 
 ## Если образ не влез
 
-Лимит раздела — 7808 КиБ. Если сборка упадёт на проверке размера или останется меньше 512 КиБ под overlay, попробуй вариант `no-usb` (он заметно легче) или перенеси `zerotier`/`vsftpd` на extroot (USB-флешку). Для `usb` можно отказаться от лишних пакетов (например, `kmod-usb-storage-uas`, если флешка его не требует).
+Лимит раздела — 7808 КиБ. Сборка упадёт, если образ превысит этот лимит, и предупредит, если под overlay останется меньше 512 КиБ. В таком случае попробуй вариант `no-usb` (он заметно легче) или перенеси `zerotier`/`vsftpd` на extroot (USB-флешку). Для `usb` можно отказаться от лишних пакетов (например, `kmod-usb-storage-uas`, если флешка его не требует).
 
 Поддерживаются exFAT (`kmod-fs-exfat`) и FAT32 (`kmod-fs-vfat`). Для ext4 добавь `CONFIG_PACKAGE_kmod-fs-ext4=y` (≈276 КБ), для NTFS — `CONFIG_PACKAGE_kmod-fs-ntfs3=y` в `configs/usb.seed`.

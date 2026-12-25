@@ -122,12 +122,12 @@ cp -r "$SRC/package/luci-app-zerotier" "$OPENWRT_DIR/package/"
 
 OPENWRT_FULL_VERSION="${OPENWRT_VERSION}"
 if [ -f "$OPENWRT_DIR/include/version.mk" ]; then
-	VER="$(grep '^OPENWRT_VERSION:=' "$OPENWRT_DIR/include/version.mk" | head -1 | cut -d'=' -f2- | tr -d "'" | xargs)"
-	[ -n "$VER" ] && OPENWRT_FULL_VERSION="$VER"
-fi
-if [ -f "$OPENWRT_DIR/.version" ]; then
-	REV="$(cat "$OPENWRT_DIR/.version")"
-	OPENWRT_FULL_VERSION="${OPENWRT_FULL_VERSION}, ${REV}"
+	VERNUM="$(grep '^VERSION_NUMBER:=' "$OPENWRT_DIR/include/version.mk" | tail -1 | sed -n 's/.*,\([^)]*\))/\1/p' | xargs || true)"
+	VERCODE="$(grep '^VERSION_CODE:=' "$OPENWRT_DIR/include/version.mk" | tail -1 | sed -n 's/.*,\([^)]*\))/\1/p' | xargs || true)"
+	if [ -n "$VERNUM" ]; then
+		OPENWRT_FULL_VERSION="$VERNUM"
+		[ -n "$VERCODE" ] && OPENWRT_FULL_VERSION="$OPENWRT_FULL_VERSION, $VERCODE"
+	fi
 fi
 log "OpenWrt full version: $OPENWRT_FULL_VERSION"
 
