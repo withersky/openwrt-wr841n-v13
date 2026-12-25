@@ -31,6 +31,7 @@ if [ "$(id -u)" = "0" ]; then
 	mkdir -p "$BUILD_ROOT/out" "$OUT"
 	chown -R builder:builder "$BUILD_ROOT"
 
+	status=0
 	setpriv --reuid="$builder_uid" --regid="$builder_gid" --clear-groups \
 		env HOME=/home/builder \
 			SRC="$SRC" \
@@ -39,10 +40,17 @@ if [ "$(id -u)" = "0" ]; then
 			OPENWRT_VERSION="$OPENWRT_VERSION" \
 			VARIANTS="$VARIANTS" \
 			JOBS="${JOBS:-}" \
-			/entrypoint.sh build
+			BUILD_DATETIME="${BUILD_DATETIME:-}" \
+			/entrypoint.sh build || status=$?
 
-	cp -af "$BUILD_ROOT/out/." "$OUT/"
-	chown -R "$uid:$gid" "$OUT"
+	cp -af "$BUILD_ROOT/out/." "$OUT/" 2>/dev/null || true
+	chown -R "$uid:$gid" "$OUT" 2>/dev/null || true
+
+	if [ "$status" -ne 0 ]; then
+		printf 'ERROR: build failed (exit %s); logs in %s\n' "$status" "$OUT" >&2
+		exit "$status"
+	fi
+
 	log "Artifacts copied to $OUT"
 	exit 0
 fi
@@ -95,9 +103,8 @@ log "Installing required feed packages"
 ./scripts/feeds install \
 	luci-base luci-theme-openwrt luci-mod-network luci-mod-status \
 	luci-mod-system luci-app-firewall luci-proto-ppp luci-proto-ipv6 \
-	rpcd-mod-rrdns luci-app-wol \
-	vsftpd zerotier etherwake \
-	p910nd luci-app-p910nd
+	rpcd-mod-rrdns \
+	vsftpd zerotier etherwake
 
 log "Applying OpenWrt theme custom CSS patch"
 apply_patch "$OPENWRT_DIR/feeds/luci" "$SRC/patches/003-openwrt-theme-custom-css.patch"
@@ -140,7 +147,9 @@ ensure_usb_patch() {
 	fi
 }
 
-BUILD_DATETIME="$(date -u +'%Y-%m-%d %H:%M:%S UTC')"
+if [ -z "${BUILD_DATETIME:-}" ]; then
+	BUILD_DATETIME="$(date -u +'%Y-%m-%d %H:%M:%S UTC')"
+fi
 
 for variant in $SELECTED_VARIANTS; do
 	log "=== Variant: $variant ==="
@@ -183,7 +192,6 @@ for variant in $SELECTED_VARIANTS; do
 		CONFIG_PACKAGE_zram-swap \
 		CONFIG_PACKAGE_luci-theme-openwrt \
 		CONFIG_PACKAGE_uhttpd-mod-ubus \
-		CONFIG_PACKAGE_luci-app-wol \
 		CONFIG_PACKAGE_etherwake \
 		CONFIG_PACKAGE_luci-app-zerotier; do
 		grep -q "^${sym}=y" .config || fail "$sym was not selected ($variant)"
@@ -198,10 +206,7 @@ for variant in $SELECTED_VARIANTS; do
 			CONFIG_PACKAGE_kmod-usb-storage-uas \
 			CONFIG_PACKAGE_kmod-fs-exfat \
 			CONFIG_PACKAGE_kmod-fs-vfat \
-			CONFIG_PACKAGE_block-mount \
-			CONFIG_PACKAGE_kmod-usb-printer \
-			CONFIG_PACKAGE_p910nd \
-			CONFIG_PACKAGE_luci-app-p910nd; do
+			CONFIG_PACKAGE_block-mount; do
 			grep -q "^${sym}=y" .config || fail "$sym was not selected ($variant)"
 		done
 	else

@@ -45,6 +45,8 @@ entrypoint клонирует и собирает OpenWrt, копирует го
 - `VARIANTS="usb no-usb"` — какие варианты собирать (можно указать один:
   `VARIANTS=usb` или `VARIANTS=no-usb`).
 - `JOBS=4` — число параллельных job'ов `make` (по умолчанию `nproc`).
+- `BUILD_DATETIME="2026-12-24 12:00:00 UTC"` — время сборки для баннера и
+  `/etc/config/system` (по умолчанию текущее время UTC).
 
 Примеры:
 

@@ -1,7 +1,18 @@
+diff --git a/target/linux/ramips/dts/mt7628an_tplink_tl-wr841n-v13.dts b/target/linux/ramips/dts/mt7628an_tplink_tl-wr841n-v13.dts
+index 755b935..e191952 100644
 --- a/target/linux/ramips/dts/mt7628an_tplink_tl-wr841n-v13.dts
 +++ b/target/linux/ramips/dts/mt7628an_tplink_tl-wr841n-v13.dts
-@@ -87,7 +87,7 @@
+@@ -85,11 +85,11 @@
+ };
+ 
  &ehci {
 -	status = "disabled";
 +	status = "okay";
  };
+ 
+ &ohci {
+-	status = "disabled";
++	status = "okay";
+ };
+ 
+ &state_default {

@@ -24,6 +24,7 @@ RUN_ARGS=(
 	-e "OPENWRT_VERSION=$OPENWRT_VERSION"
 	-e "VARIANTS=$VARIANTS"
 	-e "JOBS=${JOBS:-}"
+	-e "BUILD_DATETIME=${BUILD_DATETIME:-}"
 	-v "$ROOT_DIR:/src:ro"
 	-v "$OUT_DIR:/out"
 )

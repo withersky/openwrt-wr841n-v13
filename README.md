@@ -8,7 +8,7 @@
 | Вариант | Что входит | Префикс образа |
 | --- | --- | --- |
 | `usb` | Всё из общего состава + USB 2.0 (EHCI) и USB 1.1 (OHCI), USB-накопители, exFAT/FAT32, `block-mount`, FTP-шара (`vsftpd`) | `openwrt-<версия>-usb-...` |
-| `no-usb` | Общий состав без USB-стека, ФС для флешек, `block-mount` и `vsftpd`; патч DTS с `&ehci` не применяется | `openwrt-<версия>-no-usb-...` |
+| `no-usb` | Общий состав без USB-стека, ФС для флешек, `block-mount` и `vsftpd`; USB DTS-патч (`&ehci`/`&ohci`) не применяется | `openwrt-<версия>-no-usb-...` |
 
 ## Состав
 
@@ -30,7 +30,7 @@
 - `config.seed` — общая часть `.config` для обоих вариантов.
 - `configs/usb.seed` — USB-пакеты, `vsftpd` и FTP-специфичные настройки для варианта `usb`.
 - `configs/no-usb.seed` — фрагмент для варианта `no-usb` (дополнительные пакеты не включаются).
-- `patches/001-enable-usb.patch` — включает `&ehci` в `mt7628an_tplink_tl-wr841n-v13.dts` (`&ohci` остаётся выключенным); применяется только для `usb`.
+- `patches/001-enable-usb.patch` — включает `&ehci` (USB 2.0) и `&ohci` (USB 1.1) в `mt7628an_tplink_tl-wr841n-v13.dts`; применяется только для `usb`.
 - `patches/002-vsftpd-passive-ports.patch` — добавляет `pasv_min_port`/`pasv_max_port` в штатный init-скрипт `vsftpd` из feed `packages`; применяется только для `usb`.
 - `patches/003-openwrt-theme-custom-css.patch` — подключает `custom.css` в шапке темы `luci-theme-openwrt`; применяется для обоих вариантов.
 - `.github/workflows/build.yml` — сборка обоих вариантов в GitHub Actions (matrix) и автоматическая публикация GitHub Release с тегом вида `vГГГГ.ММ.ДД-ЧЧММСС` (UTC) после каждой сборки.
@@ -61,8 +61,9 @@
 
 Затем параллельно собираются job'ы
 `Build OpenWrt for TL-WR841N v13 (usb)` и
-`Build OpenWrt for TL-WR841N v13 (no-usb)` (40–70 минут). В артефактах будут
-лежать:
+`Build OpenWrt for TL-WR841N v13 (no-usb)` (40–70 минут). Каждый вариант
+собирается в Docker через `./build/build.sh` — той же логикой, что и при
+локальной сборке. В артефактах будут лежать:
 
 - `openwrt-v25.12.7-usb-tplink_tl-wr841n-v13` — полный образ с USB и FTP;
 - `openwrt-v25.12.7-no-usb-tplink_tl-wr841n-v13` — облегчённый образ без USB и FTP.

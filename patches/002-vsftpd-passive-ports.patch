@@ -1,6 +1,8 @@
+diff --git a/net/vsftpd/files/vsftpd.init b/net/vsftpd/files/vsftpd.init
+index 9448309..a14235a 100644
 --- a/net/vsftpd/files/vsftpd.init
 +++ b/net/vsftpd/files/vsftpd.init
-@@ -47,6 +47,8 @@
+@@ -47,6 +47,8 @@ validate_vsftpd_section() {
  		'dirmessage_enable:bool:1' \
  		'secure_chroot_dir:directory' \
  		'ftpd_banner:string' \
@@ -9,7 +11,7 @@
  		'session_support:bool:0' \
  		'syslog_enable:bool' \
  		'userlist_enable:bool' \
-@@ -108,6 +110,8 @@
+@@ -108,6 +110,8 @@ setup_vsftpd() {
  	[ -n "$listen_port" ] && { write_conf "listen_port" "$listen_port"; PORT="$listen_port"; }
  	[ -n "$local_umask" ] && write_conf "local_umask" "$local_umask"
  	[ -n "$local_root" ] && write_conf "local_root" "$local_root"
