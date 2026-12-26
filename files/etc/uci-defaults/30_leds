@@ -1,0 +1,47 @@
+#!/bin/sh
+
+# TL-WR841N v13 default LED map.
+#
+# The image ships a static /etc/config/system, so config_generate never runs
+# its LED generation branch on first boot (it skips system generation when the
+# file already exists). Add the same defaults as OpenWrt's board.d/01_leds,
+# without touching LEDs that are already configured (fresh systems or existing
+# sysupgrade configs).
+
+led_exists() {
+	local sysfs="$1" section
+
+	for section in $(uci -q show system | sed -n 's/^system\.\([^.]*\)=led$/\1/p'); do
+		[ "$(uci -q get "system.${section}.sysfs")" = "$sysfs" ] && return 0
+	done
+
+	return 1
+}
+
+set_led() {
+	local name="$1" sysfs="$2" trigger="$3" port_mask="$4"
+
+	led_exists "$sysfs" && return 0
+
+	uci -q set "system.led_${name}=led"
+	uci -q set "system.led_${name}.name=${name}"
+	uci -q set "system.led_${name}.sysfs=${sysfs}"
+	uci -q set "system.led_${name}.trigger=${trigger}"
+	[ -n "$port_mask" ] && \
+		uci -q set "system.led_${name}.port_mask=${port_mask}"
+
+	changed=1
+}
+
+changed=0
+
+set_led wlan2g green:wlan phy0tpt
+set_led lan1 green:lan1 switch0 0x2
+set_led lan2 green:lan2 switch0 0x4
+set_led lan3 green:lan3 switch0 0x8
+set_led lan4 green:lan4 switch0 0x10
+set_led wan green:wan switch0 0x1
+
+[ "$changed" -eq 1 ] && uci -q commit system
+
+exit 0

@@ -40,6 +40,7 @@
 - `package/luci-app-zerotier/` — вендоренная версия [Ser9ei/luci-app-zerotier](https://github.com/Ser9ei/luci-app-zerotier) v1.2.4 (меню Services → ZeroTier).
 - `files/etc/banner`, `files/etc/config/system` — баннер (версия OpenWrt, вариант, время сборки) и системный конфиг NTP/hostname.
 - `files/etc/uci-defaults/20_zram-defaults` — zram 20 МиБ, алгоритм `lzo-rle`.
+- `files/etc/uci-defaults/30_leds` — добавляет стандартные LED-секции для TL-WR841N v13 (`wlan2g`, `lan1..lan4`, `wan`): статический `files/etc/config/system` не даёт `config_generate` создать их автоматически.
 - `files/etc/uci-defaults/41_zerotier-no-earth` — удаляет дефолтную публичную сеть ZeroTier `earth`.
 - `files/etc/uci-defaults/42_zerotier-firewall` — создаёт закрытую firewall-зону `zerotier` с выключенными шаблонами правил и проброса порта.
 - `files/etc/uci-defaults/95_vsftpd-disable` — отключает `vsftpd` по умолчанию; в образ `no-usb` этот файл не попадает.
