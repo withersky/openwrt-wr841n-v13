@@ -101,7 +101,7 @@ cd "$OPENWRT_DIR"
 
 log "Installing required feed packages"
 ./scripts/feeds install \
-	luci-base luci-theme-openwrt luci-mod-network luci-mod-status \
+	luci-base luci-app-package-manager luci-theme-openwrt luci-mod-network luci-mod-status \
 	luci-mod-system luci-app-firewall luci-proto-ppp luci-proto-ipv6 \
 	rpcd-mod-rrdns luci-app-wol \
 	vsftpd zerotier etherwake \
@@ -189,6 +189,7 @@ for variant in $SELECTED_VARIANTS; do
 
 	for sym in \
 		CONFIG_PACKAGE_apk-mbedtls \
+		CONFIG_PACKAGE_luci-app-package-manager \
 		CONFIG_PACKAGE_zerotier \
 		CONFIG_PACKAGE_zram-swap \
 		CONFIG_PACKAGE_luci-theme-openwrt \
